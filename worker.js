@@ -35,8 +35,8 @@ function calc(c,n,precision=1){
 }
 onmessage=async e=>{
  if(e.data.type!=='run')return;
- const c=e.data.cfg;if(!c||!Array.isArray(c.comp)||!SIZE[c.size]){postMessage({type:'error',message:'入力条件の形式が不正です。'});return;}let best=null,reference=null,checked=0;const start=Date.now();
- for(let n=1;n<=c.max;n++){
+ const c=e.data.cfg;if(!c||!Array.isArray(c.comp)||!SIZE[c.size]||!Number.isInteger(c.min)||c.min<1||c.min>c.max){postMessage({type:'error',message:'入力条件の形式が不正です。'});return;}let best=null,reference=null,checked=0;const start=Date.now();
+ for(let n=c.min;n<=c.max;n++){
   let v=calc(c,n);checked=n;
   if(v.valid){
    const score=Math.min((v.purity-c.purity)/Math.max(1,c.purity),(v.recovery-c.recovery)/Math.max(1,c.recovery));
@@ -47,7 +47,7 @@ onmessage=async e=>{
     if(verified.valid&&verified.ok){best=verified;break;}
    }
   }
-  if(n===1||n%5===0||n===c.max){postMessage({type:'progress',n,max:c.max,elapsed:Date.now()-start});await new Promise(resolve=>setTimeout(resolve,0));}
+  if(n===c.min||(n-c.min+1)%5===0||n===c.max){postMessage({type:'progress',n,max:c.max,elapsed:Date.now()-start});await new Promise(resolve=>setTimeout(resolve,0));}
  }
  postMessage({type:'done',found:!!best,result:best||reference,checked,elapsed:Date.now()-start});
 };
