@@ -35,7 +35,7 @@ function calc(c,n,precision=1){
 }
 onmessage=async e=>{
  if(e.data.type!=='run')return;
- const c=e.data.cfg;let best=null,reference=null,checked=0;const start=Date.now();
+ const c=e.data.cfg;if(!c||!Array.isArray(c.comp)||!SIZE[c.size]){postMessage({type:'error',message:'入力条件の形式が不正です。'});return;}let best=null,reference=null,checked=0;const start=Date.now();
  for(let n=1;n<=c.max;n++){
   let v=calc(c,n);checked=n;
   if(v.valid){
